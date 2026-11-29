@@ -76,6 +76,11 @@ impl CryptomatorManager {
     pub fn unlocked_vaults(&self) -> Vec<&CryptomatorVault> {
         self.vaults.iter().filter(|v| v.is_unlocked()).collect()
     }
+
+    /// All vaults in registration order.
+    pub fn vaults(&self) -> &[CryptomatorVault] {
+        &self.vaults
+    }
 }
 
 impl Default for CryptomatorManager { fn default() -> Self { Self::new() } }
