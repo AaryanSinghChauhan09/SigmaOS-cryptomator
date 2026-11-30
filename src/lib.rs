@@ -129,4 +129,49 @@ mod tests {
         // Assert
         assert!(matches!(result, Err(CryptomatorError::VaultNotFound(_))));
     }
+
+    #[test]
+    fn test_invalid_empty_path() {
+        // Arrange / Act
+        let result = CryptomatorVault::new("vault", "");
+        // Assert
+        assert!(matches!(result, Err(CryptomatorError::InvalidPath(_))));
+    }
+
+    #[test]
+    fn test_initial_state_locked() {
+        // Arrange / Act
+        let vault = CryptomatorVault::new("vault", "/path").unwrap();
+        // Assert
+        assert_eq!(vault.state, VaultState::Locked);
+        assert!(!vault.is_unlocked());
+    }
+
+    #[test]
+    fn test_lock_when_locked() {
+        // Arrange
+        let mut vault = CryptomatorVault::new("vault", "/path").unwrap();
+        // Act
+        let result = vault.lock();
+        // Assert
+        assert!(matches!(result, Err(CryptomatorError::VaultLocked(_))));
+    }
+
+    #[test]
+    fn test_unlock_sets_mount_path() {
+        // Arrange
+        let mut vault = CryptomatorVault::new("vault", "/path").unwrap();
+        // Act
+        vault.unlock("/mnt/vault").unwrap();
+        // Assert
+        assert_eq!(vault.mount_path, Some("/mnt/vault".to_string()));
+    }
+
+    #[test]
+    fn test_vault_state_values() {
+        // Arrange / Assert
+        assert_eq!(VaultState::Locked, VaultState::Locked);
+        assert_eq!(VaultState::Unlocked, VaultState::Unlocked);
+        assert_eq!(VaultState::Missing, VaultState::Missing);
+    }
 }
