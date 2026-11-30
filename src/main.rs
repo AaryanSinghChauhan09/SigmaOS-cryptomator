@@ -35,7 +35,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -99,7 +101,13 @@ fn main() {
             Commands::List => {
                 for v in mgr.vaults() {
                     let mount = v.mount_path.as_deref().unwrap_or("-");
-                    println!("{} [{}] {} -> {}", v.name, format!("{:?}", v.state), v.vault_path, mount);
+                    println!(
+                        "{} [{}] {} -> {}",
+                        v.name,
+                        format!("{:?}", v.state),
+                        v.vault_path,
+                        mount
+                    );
                 }
                 if mgr.vaults().is_empty() {
                     println!("(no vaults)");

@@ -1,8 +1,8 @@
 #![forbid(unsafe_code)]
 //! SigmaOS Cryptomator integration: encrypted vault lifecycle management.
 
-use thiserror::Error;
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum CryptomatorError {
@@ -33,8 +33,17 @@ pub struct CryptomatorVault {
 
 impl CryptomatorVault {
     pub fn new(name: &str, vault_path: &str) -> Result<Self, CryptomatorError> {
-        if vault_path.is_empty() { return Err(CryptomatorError::InvalidPath("vault path cannot be empty".into())); }
-        Ok(Self { name: name.to_string(), vault_path: vault_path.to_string(), mount_path: None, state: VaultState::Locked })
+        if vault_path.is_empty() {
+            return Err(CryptomatorError::InvalidPath(
+                "vault path cannot be empty".into(),
+            ));
+        }
+        Ok(Self {
+            name: name.to_string(),
+            vault_path: vault_path.to_string(),
+            mount_path: None,
+            state: VaultState::Locked,
+        })
     }
 
     pub fn unlock(&mut self, mount_path: &str) -> Result<(), CryptomatorError> {
@@ -55,7 +64,9 @@ impl CryptomatorVault {
         Ok(())
     }
 
-    pub fn is_unlocked(&self) -> bool { self.state == VaultState::Unlocked }
+    pub fn is_unlocked(&self) -> bool {
+        self.state == VaultState::Unlocked
+    }
 }
 
 pub struct CryptomatorManager {
@@ -63,14 +74,22 @@ pub struct CryptomatorManager {
 }
 
 impl CryptomatorManager {
-    pub fn new() -> Self { Self { vaults: Vec::new() } }
-    pub fn add_vault(&mut self, v: CryptomatorVault) { self.vaults.push(v); }
+    pub fn new() -> Self {
+        Self { vaults: Vec::new() }
+    }
+    pub fn add_vault(&mut self, v: CryptomatorVault) {
+        self.vaults.push(v);
+    }
     pub fn get_vault(&self, name: &str) -> Result<&CryptomatorVault, CryptomatorError> {
-        self.vaults.iter().find(|v| v.name == name)
+        self.vaults
+            .iter()
+            .find(|v| v.name == name)
             .ok_or_else(|| CryptomatorError::VaultNotFound(name.to_string()))
     }
     pub fn get_vault_mut(&mut self, name: &str) -> Result<&mut CryptomatorVault, CryptomatorError> {
-        self.vaults.iter_mut().find(|v| v.name == name)
+        self.vaults
+            .iter_mut()
+            .find(|v| v.name == name)
             .ok_or_else(|| CryptomatorError::VaultNotFound(name.to_string()))
     }
     pub fn unlocked_vaults(&self) -> Vec<&CryptomatorVault> {
@@ -83,7 +102,11 @@ impl CryptomatorManager {
     }
 }
 
-impl Default for CryptomatorManager { fn default() -> Self { Self::new() } }
+impl Default for CryptomatorManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -94,7 +117,10 @@ mod tests {
         let mut mgr = CryptomatorManager::new();
         mgr.add_vault(CryptomatorVault::new("personal", "/home/user/vault").unwrap());
         // Act
-        mgr.get_vault_mut("personal").unwrap().unlock("/mnt/personal").unwrap();
+        mgr.get_vault_mut("personal")
+            .unwrap()
+            .unlock("/mnt/personal")
+            .unwrap();
         // Assert
         assert!(mgr.get_vault("personal").unwrap().is_unlocked());
         assert_eq!(mgr.unlocked_vaults().len(), 1);
