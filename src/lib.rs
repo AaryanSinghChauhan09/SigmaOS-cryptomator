@@ -12,6 +12,8 @@ pub enum CryptomatorError {
     AlreadyUnlocked(String),
     #[error("vault locked: {0}")]
     VaultLocked(String),
+    #[error("vault already exists: {0}")]
+    VaultExists(String),
     #[error("invalid path: {0}")]
     InvalidPath(String),
 }
@@ -50,6 +52,11 @@ impl CryptomatorVault {
         if self.state == VaultState::Unlocked {
             return Err(CryptomatorError::AlreadyUnlocked(self.name.clone()));
         }
+        if mount_path.is_empty() || !std::path::Path::new(mount_path).is_absolute() {
+            return Err(CryptomatorError::InvalidPath(
+                "mount path must be a non-empty absolute path".into(),
+            ));
+        }
         self.mount_path = Some(mount_path.to_string());
         self.state = VaultState::Unlocked;
         Ok(())
@@ -77,8 +84,12 @@ impl CryptomatorManager {
     pub fn new() -> Self {
         Self { vaults: Vec::new() }
     }
-    pub fn add_vault(&mut self, v: CryptomatorVault) {
+    pub fn add_vault(&mut self, v: CryptomatorVault) -> Result<(), CryptomatorError> {
+        if self.vaults.iter().any(|existing| existing.name == v.name) {
+            return Err(CryptomatorError::VaultExists(v.name.clone()));
+        }
         self.vaults.push(v);
+        Ok(())
     }
     pub fn get_vault(&self, name: &str) -> Result<&CryptomatorVault, CryptomatorError> {
         self.vaults
@@ -115,7 +126,8 @@ mod tests {
     fn test_unlock_vault_aaa() {
         // Arrange
         let mut mgr = CryptomatorManager::new();
-        mgr.add_vault(CryptomatorVault::new("personal", "/home/user/vault").unwrap());
+        mgr.add_vault(CryptomatorVault::new("personal", "/home/user/vault").unwrap())
+            .unwrap();
         // Act
         mgr.get_vault_mut("personal")
             .unwrap()
@@ -199,5 +211,53 @@ mod tests {
         assert_eq!(VaultState::Locked, VaultState::Locked);
         assert_eq!(VaultState::Unlocked, VaultState::Unlocked);
         assert_eq!(VaultState::Missing, VaultState::Missing);
+    }
+
+    #[test]
+    fn test_unlock_rejects_empty_mount_path() {
+        // Arrange
+        let mut vault = CryptomatorVault::new("vault", "/path").unwrap();
+        // Act
+        let result = vault.unlock("");
+        // Assert
+        assert!(matches!(result, Err(CryptomatorError::InvalidPath(_))));
+        assert!(!vault.is_unlocked());
+    }
+
+    #[test]
+    fn test_unlock_rejects_relative_mount_path() {
+        // Arrange
+        let mut vault = CryptomatorVault::new("vault", "/path").unwrap();
+        // Act
+        let result = vault.unlock("mnt/vault");
+        // Assert
+        assert!(matches!(result, Err(CryptomatorError::InvalidPath(_))));
+        assert!(!vault.is_unlocked());
+    }
+
+    #[test]
+    fn test_add_duplicate_vault_rejected() {
+        // Arrange
+        let mut mgr = CryptomatorManager::new();
+        mgr.add_vault(CryptomatorVault::new("personal", "/a").unwrap())
+            .unwrap();
+        // Act
+        let result = mgr.add_vault(CryptomatorVault::new("personal", "/b").unwrap());
+        // Assert
+        assert!(matches!(result, Err(CryptomatorError::VaultExists(_))));
+        assert_eq!(mgr.vaults().len(), 1);
+    }
+
+    #[test]
+    fn test_add_vault_with_distinct_names() {
+        // Arrange
+        let mut mgr = CryptomatorManager::new();
+        // Act
+        mgr.add_vault(CryptomatorVault::new("a", "/a").unwrap())
+            .unwrap();
+        mgr.add_vault(CryptomatorVault::new("b", "/b").unwrap())
+            .unwrap();
+        // Assert
+        assert_eq!(mgr.vaults().len(), 2);
     }
 }

@@ -65,7 +65,9 @@ fn save(vaults: &[CryptomatorVault]) -> Result<(), String> {
 fn manager(vaults: Vec<CryptomatorVault>) -> CryptomatorManager {
     let mut mgr = CryptomatorManager::new();
     for v in vaults {
-        mgr.add_vault(v);
+        // Tolerate duplicate names in a hand-edited/corrupt state file —
+        // keep the first entry rather than dropping the whole manager.
+        let _ = mgr.add_vault(v);
     }
     mgr
 }
@@ -78,7 +80,7 @@ fn main() {
         match cli.cmd {
             Commands::Add { name, path } => {
                 let vault = CryptomatorVault::new(&name, &path).map_err(|e| e.to_string())?;
-                mgr.add_vault(vault);
+                mgr.add_vault(vault).map_err(|e| e.to_string())?;
                 save(mgr.vaults())?;
                 println!("added vault '{name}'");
             }
@@ -101,13 +103,7 @@ fn main() {
             Commands::List => {
                 for v in mgr.vaults() {
                     let mount = v.mount_path.as_deref().unwrap_or("-");
-                    println!(
-                        "{} [{:?}] {} -> {}",
-                        v.name,
-                        v.state,
-                        v.vault_path,
-                        mount
-                    );
+                    println!("{} [{:?}] {} -> {}", v.name, v.state, v.vault_path, mount);
                 }
                 if mgr.vaults().is_empty() {
                     println!("(no vaults)");
