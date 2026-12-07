@@ -102,9 +102,9 @@ fn main() {
                 for v in mgr.vaults() {
                     let mount = v.mount_path.as_deref().unwrap_or("-");
                     println!(
-                        "{} [{}] {} -> {}",
+                        "{} [{:?}] {} -> {}",
                         v.name,
-                        format!("{:?}", v.state),
+                        v.state,
                         v.vault_path,
                         mount
                     );
