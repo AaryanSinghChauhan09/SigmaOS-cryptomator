@@ -1,6 +1,6 @@
 ---
 name: sigmaos-cryptomator-maintenance
-description: Maintain SigmaOS-cryptomator (system): Cryptomator vault management for SigmaOS
+description: "Maintain SigmaOS-cryptomator (system): Cryptomator vault management for SigmaOS"
 ---
 
 # SigmaOS-cryptomator Maintenance & Parity Skill
