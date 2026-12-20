@@ -16,8 +16,8 @@ GPL-3.0-or-later
 
 Related SigmaOS **tools** repositories:
 
-- [SigmaOS-blender](../SigmaOS-blender/README.md) — Blender project/file manager, reads .blend file metadata (magic bytes, version)
-- [SigmaOS-cline](../SigmaOS-cline/README.md) — AI-powered code editor integration for SigmaOS
-- [SigmaOS-codexcli](../SigmaOS-codexcli/README.md) — OpenAI Codex CLI integration for SigmaOS
-- [SigmaOS-crewai](../SigmaOS-crewai/README.md) — CrewAI multi-agent orchestration for SigmaOS
-- [SigmaOS-deepseek-coder](../SigmaOS-deepseek-coder/README.md) — DeepSeek Coder AI integration for SigmaOS
+- [SigmaOS-blender](https://github.com/AaryanSinghChauhan09/SigmaOS-blender) — Blender project/file manager, reads .blend file metadata (magic bytes, version)
+- [SigmaOS-cline](https://github.com/AaryanSinghChauhan09/SigmaOS-cline) — AI-powered code editor integration for SigmaOS
+- [SigmaOS-codexcli](https://github.com/AaryanSinghChauhan09/SigmaOS-codexcli) — OpenAI Codex CLI integration for SigmaOS
+- [SigmaOS-crewai](https://github.com/AaryanSinghChauhan09/SigmaOS-crewai) — CrewAI multi-agent orchestration for SigmaOS
+- [SigmaOS-deepseek-coder](https://github.com/AaryanSinghChauhan09/SigmaOS-deepseek-coder) — DeepSeek Coder AI integration for SigmaOS
