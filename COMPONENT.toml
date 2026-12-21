@@ -3,3 +3,6 @@ name = "SigmaOS-cryptomator"
 version = "0.1.0"
 category = "tools"
 description = "Cryptomator vault management for SigmaOS"
+
+[maturity]
+status = "implemented"
