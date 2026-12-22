@@ -4,5 +4,9 @@ version = "0.1.0"
 category = "tools"
 description = "Cryptomator vault management for SigmaOS"
 
+[contract]
+provides = ["sigmaos-cryptomator"]
+depends_on = []
+
 [maturity]
 status = "implemented"

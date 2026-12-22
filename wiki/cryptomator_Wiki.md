@@ -6,7 +6,7 @@ Cryptomator vault management for SigmaOS
 
 SigmaOS-cryptomator is a SigmaOS component. **Category:** tools
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-cryptomator`
 
 **Depends on:** (none)
 
